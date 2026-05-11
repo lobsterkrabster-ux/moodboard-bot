@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#f5f0e8">
+  <title>Chat Moodboard</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html {
+      -webkit-text-size-adjust: 100%;
+      height: 100%;
+    }
+    body {
+      margin: 0;
+      min-height: 100%;
+      min-height: 100dvh;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.45;
+      color: #1c1c1e;
+      background: var(--app-bg, #f5f0e8);
+      padding: env(safe-area-inset-top, 12px) env(safe-area-inset-right, 16px) env(safe-area-inset-bottom, 16px) env(safe-area-inset-left, 16px);
+      transition: background 0.35s ease, color 0.35s ease;
+    }
+
+    body.theme-soft-light {
+      --app-bg: #f5f0e8;
+      --surface: rgba(255, 255, 255, 0.72);
+      --border: rgba(0, 0, 0, 0.06);
+      --muted: #6e6e73;
+      --accent: #3d3d3d;
+      --btn-primary-bg: #2c2c2e;
+      --btn-primary-fg: #fafafa;
+      --chip-bg: rgba(255, 255, 255, 0.85);
+      --chip-active-bg: #2c2c2e;
+      --chip-active-fg: #fafafa;
+      --shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+    }
+    body.theme-midnight {
+      --app-bg: #0d1324;
+      --surface: rgba(28, 38, 62, 0.75);
+      --border: rgba(255, 255, 255, 0.08);
+      --muted: #a8b0c4;
+      --accent: #f2f4ff;
+      --btn-primary-bg: #5b7cff;
+      --btn-primary-fg: #ffffff;
+      --chip-bg: rgba(255, 255, 255, 0.08);
+      --chip-active-bg: #5b7cff;
+      --chip-active-fg: #ffffff;
+      --shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+      color: #f2f4ff;
+    }
+    body.theme-cherry-bloom {
+      --app-bg: #fce8ef;
+      --surface: rgba(255, 255, 255, 0.65);
+      --border: rgba(180, 90, 120, 0.12);
+      --muted: #6b5c62;
+      --accent: #3a2f33;
+      --btn-primary-bg: #c44569;
+      --btn-primary-fg: #fffafc;
+      --chip-bg: rgba(255, 255, 255, 0.8);
+      --chip-active-bg: #c44569;
+      --chip-active-fg: #fffafc;
+      --shadow: 0 8px 28px rgba(196, 69, 105, 0.15);
+      color: #3a2f33;
+    }
+
+    .app {
+      max-width: 420px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-height: calc(100dvh - 32px);
+    }
+
+    header {
+      text-align: center;
+      padding-top: 4px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--accent);
+    }
+    .tagline {
+      margin: 4px 0 0;
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    label[for="chat-input"] {
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .card {
+      background: var(--surface);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    textarea#chat-input {
+      width: 100%;
+      min-height: 140px;
+      resize: vertical;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font: inherit;
+      color: var(--accent);
+      background: rgba(255, 255, 255, 0.35);
+      outline: none;
+    }
+    body.theme-midnight textarea#chat-input {
+      background: rgba(0, 0, 0, 0.2);
+      color: #f2f4ff;
+    }
+    body.theme-cherry-bloom textarea#chat-input {
+      background: rgba(255, 255, 255, 0.5);
+    }
+    textarea#chat-input::placeholder {
+      color: var(--muted);
+      opacity: 0.85;
+    }
+    textarea#chat-input:focus {
+      box-shadow: 0 0 0 2px rgba(91, 124, 255, 0.35);
+    }
+    body.theme-soft-light textarea#chat-input:focus {
+      box-shadow: 0 0 0 2px rgba(44, 44, 46, 0.2);
+    }
+    body.theme-cherry-bloom textarea#chat-input:focus {
+      box-shadow: 0 0 0 2px rgba(196, 69, 105, 0.25);
+    }
+
+    fieldset.themes {
+      border: none;
+      margin: 0;
+      min-width: 0;
+    }
+    .themes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .themes legend {
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      padding: 0;
+      margin-bottom: 8px;
+      width: 100%;
+    }
+    .theme-btn {
+      flex: 1 1 calc(33.333% - 8px);
+      min-width: 96px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      background: var(--chip-bg);
+      color: var(--accent);
+      transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+    .theme-btn:active {
+      transform: scale(0.97);
+    }
+    .theme-btn[aria-pressed="true"] {
+      background: var(--chip-active-bg);
+      color: var(--chip-active-fg);
+      border-color: transparent;
+    }
+
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .btn-row {
+      display: flex;
+      gap: 10px;
+    }
+    button.primary,
+    button.secondary {
+      flex: 1;
+      border: none;
+      border-radius: 14px;
+      padding: 14px 16px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.2s ease;
+    }
+    button.primary:active,
+    button.secondary:active {
+      transform: scale(0.98);
+    }
+    button.primary {
+      background: var(--btn-primary-bg);
+      color: var(--btn-primary-fg);
+    }
+    button.secondary {
+      background: var(--chip-bg);
+      color: var(--accent);
+      border: 1px solid var(--border);
+    }
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .preview-wrap {
+      margin-top: auto;
+      padding-top: 4px;
+    }
+    .preview-wrap h2 {
+      margin: 0 0 8px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+    .canvas-shell {
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow:
+        0 4px 6px rgba(0, 0, 0, 0.04),
+        0 16px 40px rgba(0, 0, 0, 0.12);
+      line-height: 0;
+      background: rgba(0, 0, 0, 0.04);
+    }
+    body.theme-midnight .canvas-shell {
+      box-shadow:
+        0 4px 8px rgba(0, 0, 0, 0.35),
+        0 20px 48px rgba(0, 0, 0, 0.55);
+    }
+    canvas#moodboard-canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      vertical-align: middle;
+    }
+
+    .hint {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin: 8px 0 0;
+      text-align: center;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(16px + env(safe-area-inset-bottom, 0));
+      transform: translateX(-50%) translateY(120%);
+      max-width: min(90vw, 360px);
+      padding: 12px 18px;
+      border-radius: 14px;
+      background: rgba(28, 28, 30, 0.92);
+      color: #fff;
+      font-size: 0.85rem;
+      font-weight: 500;
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+      z-index: 50;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+    }
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    #lock-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: rgba(245, 240, 232, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    #lock-overlay.visible {
+      display: flex;
+    }
+    body.theme-midnight #lock-overlay {
+      background: rgba(13, 19, 36, 0.94);
+    }
+    body.theme-cherry-bloom #lock-overlay {
+      background: rgba(252, 232, 239, 0.94);
+    }
+    .lock-card {
+      max-width: 340px;
+      text-align: center;
+      padding: 28px 24px;
+      border-radius: 22px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+    .lock-card .emoji {
+      font-size: 2.5rem;
+      line-height: 1;
+      margin-bottom: 12px;
+    }
+    .lock-card h2 {
+      margin: 0 0 10px;
+      font-size: 1.15rem;
+      color: var(--accent);
+    }
+    .lock-card p {
+      margin: 0 0 20px;
+      font-size: 0.92rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .lock-card .btn-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .lock-card button {
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      padding: 14px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .lock-card button#fake-pay-btn {
+      background: var(--btn-primary-bg);
+      color: var(--btn-primary-fg);
+    }
+    .lock-card button#lock-download-last {
+      background: var(--chip-bg);
+      color: var(--accent);
+      border: 1px solid var(--border);
+    }
+    .lock-card button#lock-download-last[hidden] {
+      display: none;
+    }
+  </style>
+</head>
+<body class="theme-soft-light">
+  <div id="lock-overlay" aria-hidden="true">
+    <div class="lock-card">
+      <div class="emoji" aria-hidden="true">🎨</div>
+      <h2>You've created 5 masterpieces!</h2>
+      <p>Unlimited access is just $1.99</p>
+      <div class="btn-stack">
+        <button type="button" id="fake-pay-btn">Unlock unlimited</button>
+        <button type="button" id="lock-download-last" hidden>Download last moodboard</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="app" id="main-app">
+    <header>
+      <h1>Chat Moodboard</h1>
+      <p class="tagline">Paste a chat → pick a vibe → export</p>
+    </header>
+
+    <div class="card">
+      <label for="chat-input">Your chat</label>
+      <textarea id="chat-input" placeholder="Paste messages here. Each line becomes its own line on the moodboard." autocomplete="off" autocorrect="on" spellcheck="true"></textarea>
+    </div>
+
+    <fieldset class="card themes" id="theme-fieldset">
+      <legend>Mood</legend>
+      <button type="button" class="theme-btn" data-theme="soft-light" aria-pressed="true">Soft Light</button>
+      <button type="button" class="theme-btn" data-theme="midnight" aria-pressed="false">Midnight</button>
+      <button type="button" class="theme-btn" data-theme="cherry-bloom" aria-pressed="false">Cherry Bloom</button>
+    </fieldset>
+
+    <div class="card actions">
+      <div class="btn-row">
+        <button type="button" class="primary" id="generate-btn">Generate Moodboard</button>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="secondary" id="download-btn" disabled>Download PNG</button>
+        <button type="button" class="secondary" id="share-btn" disabled>Share</button>
+      </div>
+    </div>
+
+    <div class="preview-wrap">
+      <h2>Preview</h2>
+      <div class="canvas-shell">
+        <canvas id="moodboard-canvas" width="1080" height="1350" aria-label="Moodboard preview"></canvas>
+      </div>
+      <p class="hint">Line breaks split messages. Empty lines are skipped.</p>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var STORAGE_KEY = "chatMoodboardGenCount";
+      var LIMIT = 5;
+
+      var THEME_PRESETS = {
+        "soft-light": {
+          bodyClass: "theme-soft-light",
+          canvasBg: "#f2ebe0",
+          textColor: "#2a2520",
+          metaColor: "rgba(42, 37, 32, 0.45)",
+          lineColor: "rgba(42, 37, 32, 0.12)",
+          watermark: "rgba(42, 37, 32, 0.22)"
+        },
+        midnight: {
+          bodyClass: "theme-midnight",
+          canvasBg: "#121a2e",
+          textColor: "#f4f6ff",
+          metaColor: "rgba(244, 246, 255, 0.5)",
+          lineColor: "rgba(244, 246, 255, 0.12)",
+          watermark: "rgba(244, 246, 255, 0.25)"
+        },
+        "cherry-bloom": {
+          bodyClass: "theme-cherry-bloom",
+          canvasBg: "#fdeef3",
+          textColor: "#3d3438",
+          metaColor: "rgba(61, 52, 56, 0.5)",
+          lineColor: "rgba(196, 69, 105, 0.18)",
+          watermark: "rgba(61, 52, 56, 0.22)"
+        }
+      };
+
+      var tg = window.Telegram && window.Telegram.WebApp;
+      if (tg) {
+        tg.ready();
+        tg.expand();
+      }
+
+      var chatInput = document.getElementById("chat-input");
+      var canvas = document.getElementById("moodboard-canvas");
+      var ctx = canvas.getContext("2d");
+      var generateBtn = document.getElementById("generate-btn");
+      var downloadBtn = document.getElementById("download-btn");
+      var shareBtn = document.getElementById("share-btn");
+      var toastEl = document.getElementById("toast");
+      var lockOverlay = document.getElementById("lock-overlay");
+      var fakePayBtn = document.getElementById("fake-pay-btn");
+      var lockDownloadLast = document.getElementById("lock-download-last");
+      var themeButtons = document.querySelectorAll(".theme-btn");
+
+      var selectedTheme = "soft-light";
+      var lastBlob = null;
+      var toastTimer = null;
+
+      function getGenerationCount() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          var n = parseInt(raw, 10);
+          return isNaN(n) ? 0 : Math.max(0, n);
+        } catch (e) {
+          return 0;
+        }
+      }
+
+      function setGenerationCount(n) {
+        try {
+          localStorage.setItem(STORAGE_KEY, String(n));
+        } catch (e) { /* private mode / quota */ }
+      }
+
+      function isLocked() {
+        return getGenerationCount() >= LIMIT;
+      }
+
+      function updateLockUI() {
+        if (isLocked()) {
+          lockOverlay.classList.add("visible");
+          lockOverlay.setAttribute("aria-hidden", "false");
+          generateBtn.disabled = true;
+          downloadBtn.disabled = true;
+          shareBtn.disabled = true;
+          if (lastBlob) {
+            lockDownloadLast.hidden = false;
+          } else {
+            lockDownloadLast.hidden = true;
+          }
+        } else {
+          lockOverlay.classList.remove("visible");
+          lockOverlay.setAttribute("aria-hidden", "true");
+          generateBtn.disabled = false;
+          lockDownloadLast.hidden = true;
+        }
+      }
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toastEl.classList.remove("show");
+        }, 2800);
+      }
+
+      function applyBodyTheme(themeId) {
+        var p = THEME_PRESETS[themeId];
+        if (!p) return;
+        document.body.className = p.bodyClass;
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) {
+          if (themeId === "midnight") meta.setAttribute("content", "#0d1324");
+          else if (themeId === "cherry-bloom") meta.setAttribute("content", "#fce8ef");
+          else meta.setAttribute("content", "#f5f0e8");
+        }
+        if (tg && tg.setHeaderColor) {
+          try {
+            if (themeId === "midnight") tg.setHeaderColor("#0d1324");
+            else if (themeId === "cherry-bloom") tg.setHeaderColor("#fce8ef");
+            else tg.setHeaderColor("#f5f0e8");
+          } catch (e) { /* ignore */ }
+        }
+      }
+
+      function setThemeButtons(themeId) {
+        themeButtons.forEach(function (btn) {
+          var active = btn.getAttribute("data-theme") === themeId;
+          btn.setAttribute("aria-pressed", active ? "true" : "false");
+        });
+      }
+
+      themeButtons.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var id = btn.getAttribute("data-theme");
+          if (!id || isLocked()) return;
+          selectedTheme = id;
+          applyBodyTheme(id);
+          setThemeButtons(id);
+        });
+      });
+
+      function parseMessages(text) {
+        if (!text || !String(text).trim()) return [];
+        return String(text)
+          .split(/\r?\n/)
+          .map(function (s) { return s.trim(); })
+          .filter(function (s) { return s.length > 0; });
+      }
+
+      function wrapLines(ctx2d, words, maxWidth) {
+        var lines = [];
+        var current = "";
+        words.forEach(function (word) {
+          var test = current ? current + " " + word : word;
+          if (ctx2d.measureText(test).width <= maxWidth) {
+            current = test;
+          } else {
+            if (current) lines.push(current);
+            current = word;
+          }
+        });
+        if (current) lines.push(current);
+        return lines;
+      }
+
+      function drawMoodboard(messages) {
+        var preset = THEME_PRESETS[selectedTheme];
+        var W = canvas.width;
+        var H = canvas.height;
+        var padX = 72;
+        var padY = 88;
+        var contentW = W - padX * 2;
+
+        ctx.fillStyle = preset.canvasBg;
+        ctx.fillRect(0, 0, W, H);
+
+        var fontStack = '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif';
+        var titleSize = 34;
+        var bodySize = 28;
+        var gapMsg = 22;
+        var lineHeightTitle = 40;
+        var lineHeightBody = 36;
+
+        ctx.textBaseline = "top";
+        ctx.fillStyle = preset.metaColor;
+        ctx.font = "500 " + titleSize + "px " + fontStack;
+        ctx.fillText("Chat Moodboard", padX, padY);
+        var y = padY + lineHeightTitle + 28;
+
+        ctx.strokeStyle = preset.lineColor;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(padX, y - 12);
+        ctx.lineTo(W - padX, y - 12);
+        ctx.stroke();
+
+        ctx.fillStyle = preset.textColor;
+        ctx.font = "400 " + bodySize + "px " + fontStack;
+
+        messages.forEach(function (msg, idx) {
+          var words = msg.split(/\s+/);
+          var lines = wrapLines(ctx, words, contentW);
+          lines.forEach(function (line) {
+            if (y + lineHeightBody > H - 120) return;
+            ctx.fillText(line, padX, y);
+            y += lineHeightBody;
+          });
+          y += gapMsg;
+          if (idx < messages.length - 1 && y + lineHeightBody < H - 120) {
+            ctx.fillStyle = preset.metaColor;
+            ctx.font = "600 13px " + fontStack;
+            ctx.fillText("· · ·", padX, y - 8);
+            ctx.fillStyle = preset.textColor;
+            ctx.font = "400 " + bodySize + "px " + fontStack;
+            y += 18;
+          }
+        });
+
+        ctx.save();
+        ctx.font = "500 22px " + fontStack;
+        ctx.fillStyle = preset.watermark;
+        ctx.textAlign = "right";
+        ctx.textBaseline = "bottom";
+        ctx.fillText("@moodboard", W - padX, H - 48);
+        ctx.restore();
+      }
+
+      function canvasToBlob(callback) {
+        canvas.toBlob(function (blob) {
+          callback(blob);
+        }, "image/png", 0.95);
+      }
+
+      function bumpGenerationIfNeeded() {
+        if (isLocked()) return;
+        var c = getGenerationCount() + 1;
+        setGenerationCount(c);
+        updateLockUI();
+      }
+
+      generateBtn.addEventListener("click", function () {
+        if (isLocked()) return;
+        var messages = parseMessages(chatInput.value);
+        if (messages.length === 0) {
+          showToast("Add some chat text first — each line is one message.");
+          downloadBtn.disabled = true;
+          shareBtn.disabled = true;
+          lastBlob = null;
+          return;
+        }
+        drawMoodboard(messages);
+        bumpGenerationIfNeeded();
+        canvasToBlob(function (blob) {
+          lastBlob = blob;
+          var locked = isLocked();
+          downloadBtn.disabled = !blob || locked;
+          shareBtn.disabled = !blob || locked;
+          updateLockUI();
+        });
+        showToast("Moodboard ready — download or share.");
+      });
+
+      function triggerDownload(blob) {
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = "chat-moodboard.png";
+        a.rel = "noopener";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 2500);
+      }
+
+      downloadBtn.addEventListener("click", function () {
+        if (!lastBlob) {
+          showToast("Generate a moodboard first.");
+          return;
+        }
+        if (tg && typeof tg.downloadFile === "function") {
+          var url = URL.createObjectURL(lastBlob);
+          try {
+            tg.downloadFile({ url: url });
+            setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+            return;
+          } catch (e) {
+            URL.revokeObjectURL(url);
+          }
+        }
+        triggerDownload(lastBlob);
+      });
+
+      shareBtn.addEventListener("click", function () {
+        if (!lastBlob) {
+          showToast("Generate a moodboard first.");
+          return;
+        }
+
+        var file = new File([lastBlob], "chat-moodboard.png", { type: "image/png" });
+        var shareData = { files: [file], title: "Chat Moodboard", text: "Made with Chat Moodboard" };
+
+        try {
+          if (navigator.share && navigator.canShare && navigator.canShare(shareData)) {
+            navigator.share(shareData).catch(function () {
+              showToast("Share cancelled — try Download.");
+            });
+            return;
+          }
+        } catch (eShare) { /* canShare unsupported or throws */ }
+
+        if (tg && typeof tg.downloadFile === "function") {
+          var u = URL.createObjectURL(lastBlob);
+          try {
+            tg.downloadFile({ url: u });
+            setTimeout(function () { URL.revokeObjectURL(u); }, 60000);
+            showToast("Saved via Telegram — check your downloads.");
+            return;
+          } catch (eDl) {
+            URL.revokeObjectURL(u);
+          }
+        }
+
+        if (tg && typeof tg.openTelegramLink === "function") {
+          try {
+            tg.openTelegramLink(
+              "https://t.me/share/url?url=" +
+                encodeURIComponent("https://t.me") +
+                "&text=" +
+                encodeURIComponent("Made with Chat Moodboard — export the PNG from the mini app.")
+            );
+            showToast("Opened share sheet — saving image too.");
+            triggerDownload(lastBlob);
+            return;
+          } catch (e2) { /* fall through */ }
+        }
+
+        if (tg && typeof tg.openLink === "function") {
+          try {
+            tg.openLink("https://t.me/share/url?text=" + encodeURIComponent("Chat Moodboard PNG — use Download in the app."));
+            triggerDownload(lastBlob);
+            return;
+          } catch (e3) { /* fall through */ }
+        }
+
+        showToast("Sharing not available — downloading PNG.");
+        triggerDownload(lastBlob);
+      });
+
+      fakePayBtn.addEventListener("click", function () {
+        window.alert("Coming soon: @tribute bot integration");
+      });
+
+      lockDownloadLast.addEventListener("click", function () {
+        if (!lastBlob) return;
+        triggerDownload(lastBlob);
+      });
+
+      drawMoodboard([]);
+      ctx.fillStyle = THEME_PRESETS[selectedTheme].metaColor;
+      ctx.font = '500 28px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+      ctx.textBaseline = "middle";
+      ctx.textAlign = "center";
+      ctx.fillText("Your moodboard preview will appear here", canvas.width / 2, canvas.height / 2 - 20);
+      ctx.font = '400 22px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+      ctx.fillText("Tap Generate after pasting chat", canvas.width / 2, canvas.height / 2 + 24);
+
+      updateLockUI();
+    })();
+  </script>
+</body>
+</html>
